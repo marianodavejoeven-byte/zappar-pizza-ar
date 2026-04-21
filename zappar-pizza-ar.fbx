@@ -1,0 +1,52 @@
+// Zappar camera setup
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera();
+scene.add(camera);
+
+// Zappar camera
+const zapparCamera = new ZapparThree.Camera();
+scene.add(zapparCamera);
+
+// Enable tracking (image target / face tracking optional)
+ZapparThree.glContextSet(renderer.getContext());
+
+// Light
+const light = new THREE.HemisphereLight(0xffffff, 0xbbbbff, 1);
+scene.add(light);
+
+// Load Pizza Model
+const loader = new THREE.GLTFLoader();
+
+loader.load("pizza.glb", (gltf) => {
+  const pizza = gltf.scene;
+
+  pizza.scale.set(0.5, 0.5, 0.5);
+  pizza.position.set(0, -0.5, -2);
+
+  scene.add(pizza);
+});
+
+// Resize handling
+function resize() {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  zapparCamera.aspect = window.innerWidth / window.innerHeight;
+  zapparCamera.updateProjectionMatrix();
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+// Render loop
+function render() {
+  requestAnimationFrame(render);
+
+  zapparCamera.updateFrame(renderer);
+
+  renderer.render(scene, camera);
+}
+
+render();
